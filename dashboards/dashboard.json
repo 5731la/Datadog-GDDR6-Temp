@@ -1,5 +1,5 @@
 {
-  "title": "NVIDIA GPU VRAM Temperature & LLM Inference",
+  "title": "NVIDIA GPU VRAM Temperature",
   "description": "Combined view of NVIDIA GPU VRAM temperatures (via gddr6 reader) and LLM inference metrics.",
   "layout_type": "ordered",
   "tags": [
