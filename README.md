@@ -68,7 +68,7 @@ automation), or `--prefix DIR` to install into a staging directory instead.
 After install, verify the privileged path works:
 
 ```bash
-sudo -u <youruser> sudo -n /usr/local/libexec/gddr6-reader
+sudo -u datadog-agent sudo -n /usr/local/libexec/gddr6-reader
 # expect: {"ok": true, "devices": [{"name": "...", "temp_c": 42}, ...]}
 ```
 
@@ -87,16 +87,16 @@ All gauges tagged `service:gddr6_temp`:
 
 ## Alternative: full-NOPASSWD (no setuid)
 
-If setuid is undesirable on your system, comment out the setuid step in `install.sh`
-(`chmod u+s`) and instead grant the invoking user passwordless sudo for just the reader:
+If setuid is undesirable on your system, run `install.sh --no-setuid`. This does two
+things automatically:
 
-```
-# /etc/sudoers.d/gddr6-temp   (install with visudo -f, never edit directly)
-youruser ALL=(root) NOPASSWD: /usr/local/libexec/gddr6-reader
-```
+1. Installs a scoped sudoers snippet granting passwordless execution of **only** the
+   reader binary to the specified principal (`--user`, default `datadog-agent`).
+2. Adds `--sudo` to the systemd ExecStart so the exporter invokes `sudo -n <reader>`
+   instead of relying on a setuid bit.
 
-Then run the exporter as `youruser`. The exporter already prefers `sudo -n` when the
-binary is not setuid, so no code change is needed — just don't set the setuid bit.
+The two privilege paths are mutually exclusive; never mix them. If you choose NOPASSWD,
+do NOT also set the setuid bit. Verify with `visudo -c` after any sudoers edit.
 
 ## Datadog side
 
@@ -122,12 +122,11 @@ created as drafts; publish after data starts flowing.
 
 ## License & attribution
 
-This repo's own glue code (the reader wrapper, exporter, install script, docs) is
-MIT — see `LICENSE`.
+This repo's own glue code (reader wrapper, exporter, install script, docs) is
+**GPL-3.0-or-later** — see `LICENSE`.
 
 **Important:** the vendored `vendor/gddr6/` source is [olealgoritme/gddr6](https://github.com/olealgoritme/gddr6),
 which ships **no license file** (all rights reserved by its author). It is included here
-solely so this project builds out of the box; it is *not* relicensed and carries no MIT
-grant. If you redistribute this repo, you are responsible for clearing the upstream
-source's terms with its author. The reader links against it as a build-time dependency
-and does not repackage or modify it beyond including the header/translation unit.
+solely as a build-time dependency; it is *not* relicensed under GPL. The GPL grant above
+applies only to this project's original code. If you redistribute this repo, you are
+responsible for clearing the upstream source's terms with its author separately.

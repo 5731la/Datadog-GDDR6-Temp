@@ -8,8 +8,8 @@ Wants=network-online.target
 Type=simple
 # Runs unprivileged; invokes the setuid-root (or NOPASSWD-sudo) reader binary.
 # Adjust User= if your exporter should run as a specific non-root account.
-User=gddr6-exporter
-Group=gddr6-exporter
+User=datadog-agent
+Group=datadog-agent
 ExecStart=/usr/local/bin/gddr6-exporter.py --reader /usr/local/libexec/gddr6-reader
 Restart=on-failure
 RestartSec=10
