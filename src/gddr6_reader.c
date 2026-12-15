@@ -109,10 +109,10 @@ int main(void) {
 
         if (i) printf(",");
         printf("{\"index\":%d,", i);
-        json_str(stdout, dev->name ? dev->name : "unknown");
+        printf("\"name\":"); json_str(stdout, dev->name ? dev->name : "unknown");
         printf(",\"arch\":"); json_str(stdout, dev->arch ? dev->arch : "");
         printf(",\"vram\":"); json_str(stdout, dev->vram ? dev->vram : "");
-        printf(",\"pci\":\"%x:%x.%x\",", dev->bus, dev->dev, dev->func);
+        printf(",\"pci\":\"%x:%x.%x\"", dev->bus, dev->dev, dev->func);
         if (rc != 0) {
             printf(",\"error\":\"read_failed\"}");
             continue;
