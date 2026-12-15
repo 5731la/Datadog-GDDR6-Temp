@@ -56,7 +56,7 @@ Build tools: `cmake`, `gcc`, `make`.
 ## Install
 
 ```bash
-git clone https://github.com/<you>/Datadog-GDDR6-Temp && cd Datadog-GDDR6-Temp
+git clone https://github.com/5731la/Datadog-GDDR6-Temp && cd Datadog-GDDR6-Temp
 sudo ./install.sh          # builds reader, sets setuid-root, installs sudoers + unit
 sudo systemctl enable --now gddr6-temp-exporter
 ```
