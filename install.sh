@@ -26,7 +26,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXPORT_USER="datadog-agent"   # matches systemd User=; substituted into sudoers + ExecStart
+EXPORT_USER="dd-agent"   # matches systemd User=; substituted into sudoers + ExecStart
 PREFIX="/usr/local"
 LIBEXEC="$PREFIX/libexec"
 BIN="$PREFIX/bin"
@@ -60,10 +60,7 @@ missing=0
 for tool in gcc make; do
     command -v "$tool" >/dev/null 2>&1 || { echo "MISSING: $tool"; missing=1; }
 done
-# libpci-dev provides pkg-config entry; header path varies by distro
-if ! pkg-config --exists pciutil 2>/dev/null && ! test -f /usr/include/pci/access.h; then
-    echo "WARNING: libpci development files not found (install libpci-dev); build may fail."
-fi
+# gcc will fail clearly if pci headers are missing; no pre-check needed.
 [[ $missing -eq 1 ]] && { echo "Install the missing tools first."; exit 1; }
 
 # --- build the reader --------------------------------------------------------
