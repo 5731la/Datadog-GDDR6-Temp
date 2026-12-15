@@ -1,0 +1,12 @@
+# gddr6 VRAM temperature reader — scoped NOPASSWD rule.
+#
+# Install with:  sudo visudo -f /etc/sudoers.d/gddr6-temp
+# Then verify:   sudo visudo -c
+#
+# Grant passwordless execution of ONLY the reader binary, ONLY to the invoking
+# user (replace `youruser` below). Never widen this to ALL or a wildcard.
+#
+# If you instead rely on the setuid bit that install.sh sets, you do NOT need this
+# file at all — it is only required for the "full-NOPASSWD" privilege model.
+
+youruser ALL=(root) NOPASSWD: /usr/local/libexec/gddr6-reader

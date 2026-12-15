@@ -1,0 +1,14 @@
+# Build artifacts
+build/
+*.o
+*.a
+gddr6-reader
+
+# Editor / OS noise
+*.swp
+.DS_Store
+*~
+
+# Python
+__pycache__/
+*.pyc

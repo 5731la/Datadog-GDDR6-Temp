@@ -1,0 +1,36 @@
+[
+  {
+    "name": "[gddr6] no VRAM temperature readings arriving",
+    "type": "metric alert",
+    "query": "avg(last_10m):count(gddr6.vram_temp_celsius{$env}) < 1",
+    "message": "No gddr6 VRAM temperature readings have arrived for 10 minutes. The exporter may be down, the reader failing (check iomem=relaxed / Secure Boot), or no compatible GPU is present. Absence of data is the only reliable 'down' signal here.",
+    "tags": ["service:gddr6_temp", "severity:critical"],
+    "options": {
+      "notify_no_data": true,
+      "no_data_timeframe": 10,
+      "thresholds": { "critical": 0.0, "warning": 0.0, "ok": 1.0 }
+    }
+  },
+  {
+    "name": "[gddr6] read errors present",
+    "type": "metric alert",
+    "query": "sum(last_10m):sum(gddr6.read_error{$env}) > 0",
+    "message": "The gddr6 reader reported an error reading VRAM temperatures in the last 10 minutes. Common causes: GPU not in the supported table, iomem=relaxed not set, Secure Boot enabled, or the NVIDIA driver holding BAR0. Check the exporter log on the host.",
+    "tags": ["service:gddr6_temp", "severity:warning"],
+    "options": {
+      "notify_no_data": false,
+      "thresholds": { "critical": 0.0, "warning": 0.0, "ok": 1.0 }
+    }
+  },
+  {
+    "name": "[gddr6] VRAM temperature high (>95C)",
+    "type": "metric alert",
+    "query": "max(last_5m):max(gddr6.vram_temp_celsius{$env}) > 95",
+    "message": "A GPU's VRAM has been above 95°C for 5 minutes. GDDR6X throttles hard around this point; check cooling, airflow, and whether the card is under sustained load. Note: these are reverse-engineered approximate readings — corroborate with nvidia-smi before acting.",
+    "tags": ["service:gddr6_temp", "severity:warning"],
+    "options": {
+      "notify_no_data": false,
+      "thresholds": { "critical": 95.0, "warning": 90.0, "ok": 80.0 }
+    }
+  }
+]

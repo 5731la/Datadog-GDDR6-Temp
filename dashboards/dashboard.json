@@ -1,0 +1,103 @@
+{
+  "title": "gddr6 — VRAM temperature",
+  "description": "GDDR6/GDDR6X VRAM memory temperatures per GPU, scraped from PCI BAR0 registers via the gddr6 reader and exported as DogStatsD gauges (service:gddr6_temp).",
+  "layout_type": "ordered",
+  "template_variables": [
+    { "name": "env", "prefix": "env", "defaults": ["*"] }
+  ],
+  "widgets": [
+    {
+      "definition": {
+        "type": "query_value",
+        "title": "Hottest VRAM temp",
+        "autoscale": true,
+        "precision": 1,
+        "requests": [
+          {
+            "response_format": "scalar",
+            "queries": [
+              { "data_source": "metrics", "name": "q1", "aggregator": "max",
+                "query": "max:gddr6.vram_temp_celsius{$env} by {gpu}" }
+            ],
+            "formulas": [{ "formula": "q1" }]
+          }
+        ],
+        "custom_unit": "°C"
+      }
+    },
+    {
+      "definition": {
+        "type": "query_value",
+        "title": "GPUs reporting",
+        "autoscale": true,
+        "precision": 0,
+        "requests": [
+          {
+            "response_format": "scalar",
+            "queries": [
+              { "data_source": "metrics", "name": "q1", "aggregator": "last",
+                "query": "last:gddr6.device_count{$env}" }
+            ],
+            "formulas": [{ "formula": "q1" }]
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "VRAM temperature per GPU (°C)",
+        "show_legend": true,
+        "legend_size": "2",
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              { "data_source": "metrics", "name": "temp", "aggregator": "avg",
+                "query": "avg:gddr6.vram_temp_celsius{$env} by {gpu}" }
+            ],
+            "formulas": [{ "alias": "gpu $gpu", "formula": "temp" }],
+            "style": { "palette": "warm" }
+          }
+        ],
+        "yaxis": { "include_zero": false, "label": "°C", "min": "auto", "max": "auto" }
+      }
+    },
+    {
+      "definition": {
+        "type": "timeseries",
+        "title": "Read errors (should stay 0)",
+        "show_legend": true,
+        "requests": [
+          {
+            "response_format": "timeseries",
+            "queries": [
+              { "data_source": "metrics", "name": "err", "aggregator": "sum",
+                "query": "sum:gddr6.read_error{$env}" }
+            ],
+            "formulas": [{ "alias": "errors", "formula": "err" }],
+            "style": { "palette": "red" }
+          }
+        ],
+        "yaxis": { "include_zero": true, "min": "0" }
+      }
+    },
+    {
+      "definition": {
+        "type": "toplist",
+        "title": "Per-GPU snapshot (hottest first)",
+        "requests": [
+          {
+            "response_format": "scalar",
+            "queries": [
+              { "data_source": "metrics", "name": "temp", "aggregator": "max",
+                "query": "max:gddr6.vram_temp_celsius{$env} by {gpu}" }
+            ],
+            "formulas": [{ "formula": "temp" }],
+            "order_column": { "column": "temp", "order": "desc" }
+          }
+        ]
+      }
+    }
+  ]
+}

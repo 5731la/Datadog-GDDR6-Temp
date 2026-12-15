@@ -1,0 +1,25 @@
+[Unit]
+Description=gddr6 VRAM temperature exporter (Datadog DogStatsD)
+Documentation=https://github.com/olealgoritme/gddr6
+After=network-online.target datadog-agent.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs unprivileged; invokes the setuid-root (or NOPASSWD-sudo) reader binary.
+# Adjust User= if your exporter should run as a specific non-root account.
+User=gddr6-exporter
+Group=gddr6-exporter
+ExecStart=/usr/local/bin/gddr6-exporter.py --reader /usr/local/libexec/gddr6-reader
+Restart=on-failure
+RestartSec=10
+
+# Hardening
+NoNewPrivileges=no   # required: the reader is invoked via sudo/setuid for BAR0 mmap
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/tmp
+
+[Install]
+WantedBy=multi-user.target
