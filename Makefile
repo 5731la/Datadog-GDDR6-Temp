@@ -37,33 +37,23 @@ clean:
 # --- Full install (requires sudo) --------------------------------------------
 install: all
 	@echo "== Installing gddr6 VRAM exporter =="
-	sudo mkdir -p $(LIBEXEC) $(BIN)
+	sudo mkdir -p $(LIBEXEC) $(BIN) $(PREFIX)/share
 	sudo install -m 0755 $(TARGET) $(LIBEXEC)/gddr6-reader
 	sudo install -m 0755 exporter.py $(BIN)/gddr6-exporter.py
+	sudo install -m 0755 scripts/gen-gpu-cache.py $(LIBEXEC)/gddr6-gen-cache.py
 	# Set setuid-root with restricted group access
 	sudo chown root:$(EXPORT_USER) $(LIBEXEC)/gddr6-reader
 	sudo chmod 4750 $(LIBEXEC)/gddr6-reader
 	@echo "  Reader installed: $(LIBEXEC)/gddr6-reader (setuid, root:$(EXPORT_USER), 4750)"
 	# Generate GPU UUID cache (requires nvidia-smi access as root)
-	sudo mkdir -p $(PREFIX)/share
 	@if command -v nvidia-smi >/dev/null 2>&1; then \
 		echo "  Generating GPU UUID cache..."; \
 		nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv,noheader,nounits 2>/dev/null | \
-		python3 -c "\
-import sys,json,re\n\
-d={}\n\
-for line in sys.stdin:\n\
-    parts=[p.strip() for p in line.split(',')]\n\
-    if len(parts)>=3:\n\
-        m=re.match(r'(?:[0-9a-fA-F]+:)?([0-9a-fA-F]+):([0-9a-fA-F]+)\\.([0-9a-fA-F]+)',parts[1])\n\
-        if m:\n\
-            b,dv,f=(int(g,16) for g in m.groups())\n\
-            d['%x:%x.%x' % (b,dv,f)]=parts[2]\n\
-print(json.dumps(d))" > /tmp/gddr6-gpu-cache.tmp && \
+		$(LIBEXEC)/gddr6-gen-cache.py > /tmp/gddr6-gpu-cache.tmp && \
 		sudo mv /tmp/gddr6-gpu-cache.tmp $(PREFIX)/share/gddr6-gpu-info.json && \
 		echo "  Cache written: $(PREFIX)/share/gddr6-gpu-info.json"; \
 	else \
-		echo "  WARNING: nvidia-smi not found; skipping GPU UUID cache (metrics will lack gpu_uuid tag)"; \
+		echo "  WARNING: nvidia-smi not found; skipping GPU UUID cache"; \
 	fi
 	$(MAKE) install-service
 	@echo ""
