@@ -1,7 +1,7 @@
 {
-  "dashboard_id": "75n-ccm-h3a",
-  "url": "https://us5.datadoghq.com/dashboard/75n-ccm-h3a",
-  "revision_id": "eyJ2IjoxLCJtb2RpZmllZF9hdCI6IjIwMjYtMTItMTVUMTk6NDc6MjQuOTg0NDMyKzAwOjAwIn0",
+  "dashboard_id": "bf7-ycs-tb8",
+  "url": "https://us5.datadoghq.com/dashboard/bf7-ycs-tb8",
+  "revision_id": "eyJ2IjoxLCJtb2RpZmllZF9hdCI6IjIwMjYtMTItMTVUMjA6MDA6MjAuMjQxNjM5KzAwOjAwIn0",
   "title": "NVIDIA GPU VRAM Temperature",
   "description": "Combined view of NVIDIA GPU VRAM temperatures (via gddr6 reader) and LLM inference metrics.",
   "tags": [
@@ -9,7 +9,7 @@
   ],
   "widgets": [
     {
-      "id": 5692532928684491,
+      "id": 4110108314734192,
       "definition": {
         "background_color": "white",
         "content": "**VRAM Temperature** — GDDR6/GDDR6X memory temps from PCI BAR0 registers (service:gddr6_temp)",
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": 7070827779615718,
+      "id": 1019469024525040,
       "definition": {
         "autoscale": true,
         "custom_unit": "°C",
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": 7481447146992176,
+      "id": 740139382476097,
       "definition": {
         "autoscale": true,
         "precision": 0,
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": 2579580192615552,
+      "id": 643543695274254,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -106,7 +106,7 @@
             "display_type": "line",
             "formulas": [
               {
-                "alias": "gpu $gpu_uuid",
+                "alias": "gpu $gpu",
                 "formula": "temp"
               }
             ],
@@ -141,7 +141,7 @@
       }
     },
     {
-      "id": 6136021110472540,
+      "id": 3495191360090847,
       "definition": {
         "requests": [
           {
@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": 588441754538569,
+      "id": 4143975915288135,
       "definition": {
         "requests": [
           {
@@ -212,7 +212,7 @@
       }
     },
     {
-      "id": 6107154591829683,
+      "id": 6689111739695348,
       "definition": {
         "background_color": "white",
         "content": "**LLM Inference** — Token throughput, KV cache utilization, concurrency, and GPU metrics",
@@ -231,7 +231,7 @@
       }
     },
     {
-      "id": 7418329681235131,
+      "id": 1871307368616294,
       "definition": {
         "autoscale": true,
         "precision": 1,
@@ -265,7 +265,7 @@
       }
     },
     {
-      "id": 3838319467830622,
+      "id": 3958211384190180,
       "definition": {
         "autoscale": true,
         "precision": 0,
@@ -319,7 +319,7 @@
       }
     },
     {
-      "id": 8333342229893305,
+      "id": 3141971712265662,
       "definition": {
         "autoscale": true,
         "precision": 0,
@@ -360,7 +360,7 @@
       }
     },
     {
-      "id": 5873367250519777,
+      "id": 5429616977477913,
       "definition": {
         "legend_size": "2",
         "markers": [],
@@ -424,7 +424,7 @@
       }
     },
     {
-      "id": 7008482488535306,
+      "id": 7946867234675090,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -471,7 +471,7 @@
       }
     },
     {
-      "id": 6397022168571747,
+      "id": 6469052588136355,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -517,7 +517,7 @@
       }
     },
     {
-      "id": 6463047055811562,
+      "id": 8625680368816057,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -532,7 +532,7 @@
               {
                 "data_source": "metrics",
                 "name": "temp",
-                "query": "avg:qengine.gpu_temperature_celsius{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_temperature_celsius{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "timeseries"
@@ -556,7 +556,7 @@
       }
     },
     {
-      "id": 282391390078081,
+      "id": 4969189025857649,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -571,7 +571,7 @@
               {
                 "data_source": "metrics",
                 "name": "power",
-                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "timeseries"
@@ -595,7 +595,7 @@
       }
     },
     {
-      "id": 1711177048391947,
+      "id": 3917620968006349,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -610,7 +610,7 @@
               {
                 "data_source": "metrics",
                 "name": "mem",
-                "query": "avg:qengine.gpu_memory_used_bytes{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_memory_used_bytes{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "timeseries"
@@ -634,7 +634,7 @@
       }
     },
     {
-      "id": 906338896454410,
+      "id": 3138402042395565,
       "definition": {
         "legend_size": "2",
         "requests": [
@@ -649,7 +649,7 @@
               {
                 "data_source": "metrics",
                 "name": "util",
-                "query": "avg:qengine.gpu_utilization_percent{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_utilization_percent{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "timeseries"
@@ -673,7 +673,7 @@
       }
     },
     {
-      "id": 3816835931030283,
+      "id": 4203992236084562,
       "definition": {
         "requests": [
           {
@@ -696,25 +696,25 @@
                 "aggregator": "avg",
                 "data_source": "metrics",
                 "name": "power",
-                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
               },
               {
                 "aggregator": "avg",
                 "data_source": "metrics",
                 "name": "temp",
-                "query": "avg:qengine.gpu_temperature_celsius{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_temperature_celsius{service:qengine,$env} by {gpu}"
               },
               {
                 "aggregator": "avg",
                 "data_source": "metrics",
                 "name": "mem_gib",
-                "query": "avg:qengine.gpu_memory_used_bytes{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_memory_used_bytes{service:qengine,$env} by {gpu}"
               },
               {
                 "aggregator": "avg",
                 "data_source": "metrics",
                 "name": "util",
-                "query": "avg:qengine.gpu_utilization_percent{service:qengine,$env} by {gpu_uuid}"
+                "query": "avg:qengine.gpu_utilization_percent{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "scalar"
