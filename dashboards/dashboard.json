@@ -571,7 +571,7 @@
               {
                 "data_source": "metrics",
                 "name": "power",
-                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
+                "query": "sum:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
               }
             ],
             "response_format": "timeseries"
@@ -696,7 +696,7 @@
                 "aggregator": "avg",
                 "data_source": "metrics",
                 "name": "power",
-                "query": "avg:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
+                "query": "sum:qengine.gpu_power_watts{service:qengine,$env} by {gpu}"
               },
               {
                 "aggregator": "avg",

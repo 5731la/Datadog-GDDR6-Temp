@@ -174,6 +174,7 @@ def main():
                 # Add GPU UUID if we have it (from nvidia-smi mapping)
                 pci = dev.get("pci", "")
                 uuid = _get_gpu_uuid(pci) if pci else None
+                print(f"[{_now()}] device[{idx}] pci={pci!r} normalized={_normalize_pci(pci)!r} uuid={uuid!r}", file=sys.stderr)
                 if uuid:
                     tags.append(f"gpu_uuid:{_safe_tag(uuid)}")
                 send_gauge(sock, "gddr6.vram_temp_celsius", dev["temp_c"], tags)
