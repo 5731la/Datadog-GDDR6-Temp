@@ -137,7 +137,7 @@ echo "Test the privileged path:"
 if [[ $NO_SETUID -eq 1 ]]; then
     echo "  sudo -u $EXPORT_USER sudo -n $LIBEXEC/gddr6-reader"
 else
-    echo "  $LIBEXEC/gddr6-reader   # setuid-root; any user can run it"
+    echo "  sudo -u $EXPORT_USER $LIBEXEC/gddr6-reader   # setuid-root; invoke via sudo as the exporter user"
 fi
 echo "Expect a single JSON line with temp_c values."
 echo
