@@ -104,9 +104,14 @@ if [[ $NO_SETUID -eq 1 ]]; then
     fi
 else
     if confirm "Set setuid-root on the reader binary (recommended)?"; then
-        $SUDO chown root:$EXPORT_USER "$LIBEXEC/gddr6-reader"
+        if getent group "$EXPORT_USER" >/dev/null 2>&1; then
+            $SUDO chown root:$EXPORT_USER "$LIBEXEC/gddr6-reader"
+        else
+            echo "   WARNING: group '$EXPORT_USER' not found; leaving owner as root."
+            echo "           Create it before starting the service: sudo addgroup $EXPORT_USER && sudo adduser $EXPORT_USER $EXPORT_USER"
+        fi
         $SUDO chmod 4750 "$LIBEXEC/gddr6-reader"
-        echo "   setuid set (mode 4750, owner root:$EXPORT_USER). Verify: ls -l $LIBEXEC/gddr6-reader"
+        echo "   setuid set (mode 4750). Verify: ls -l $LIBEXEC/gddr6-reader"
     fi
 fi
 
