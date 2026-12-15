@@ -50,13 +50,15 @@ install: all
 		echo "  Generating GPU UUID cache..."; \
 		nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv,noheader,nounits 2>/dev/null | \
 		python3 -c "\
-import sys,json\n\
+import sys,json,re\n\
 d={}\n\
 for line in sys.stdin:\n\
     parts=[p.strip() for p in line.split(',')]\n\
     if len(parts)>=3:\n\
-        pci=parts[1].replace('0000:','')\n\
-        d[pci]=parts[2]\n\
+        m=re.match(r'(?:[0-9a-fA-F]+:)?([0-9a-fA-F]+):([0-9a-fA-F]+)\\.([0-9a-fA-F]+)',parts[1])\n\
+        if m:\n\
+            b,dv,f=(int(g,16) for g in m.groups())\n\
+            d['%x:%x.%x' % (b,dv,f)]=parts[2]\n\
 print(json.dumps(d))" > /tmp/gddr6-gpu-cache.tmp && \
 		sudo mv /tmp/gddr6-gpu-cache.tmp $(PREFIX)/share/gddr6-gpu-info.json && \
 		echo "  Cache written: $(PREFIX)/share/gddr6-gpu-info.json"; \
