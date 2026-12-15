@@ -142,4 +142,8 @@ fi
 echo "Expect a single JSON line with temp_c values."
 echo
 echo "Then start the exporter:"
-echo "  $BIN/gddr6-exporter.py --reader $LIBEXEC/gddr6-reader $([ $NO_SETUID -eq 1 ] && echo --sudo)"
+if [[ $NO_SETUID -eq 1 ]]; then
+    echo "  sudo -u $EXPORT_USER $BIN/gddr6-exporter.py --reader $LIBEXEC/gddr6-reader --sudo"
+else
+    echo "  sudo -u $EXPORT_USER $BIN/gddr6-exporter.py --reader $LIBEXEC/gddr6-reader"
+fi
