@@ -27,6 +27,58 @@ DEFAULT_AGENT_PORT = 8125
 DEFAULT_INTERVAL = 15
 DEFAULT_TAGS = "service:gddr6_temp"
 
+# Cache for GPU UUID lookups (populated once at startup)
+_GPU_UUID_CACHE = {}
+
+
+def _normalize_pci(addr):
+    """Normalize a PCI address to 'bus:dev.func' with hex integer components.
+    
+    Handles both nvidia-smi form ('0000:09:00.0') and reader form ('9:0.0').
+    Returns e.g. '9:0.0' or None if unparseable.
+    """
+    try:
+        parts = addr.replace(".", ":").split(":")
+        # Drop domain prefix if present (4-part form: 0000:09:00:0)
+        if len(parts) == 4:
+            parts = parts[1:]
+        if len(parts) != 3:
+            return None
+        bus, dev, func = (int(p, 16) for p in parts)
+        return f"{bus:x}:{dev:x}.{func:x}"
+    except (ValueError, IndexError):
+        return None
+
+
+def _build_gpu_uuid_map():
+    """Query nvidia-smi once to build normalized PCI → GPU UUID mapping.
+    
+    Returns dict: {"9:0.0": "GPU-abc123...", ...}
+    Empty dict if nvidia-smi unavailable or errors (graceful degradation).
+    """
+    global _GPU_UUID_CACHE
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=index,pci.bus_id,uuid", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=5
+        )
+        if proc.returncode != 0:
+            return {}
+        
+        result = {}
+        for line in proc.stdout.strip().split("\n"):
+            if not line.strip():
+                continue
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) >= 3:
+                key = _normalize_pci(parts[1])
+                if key:
+                    result[key] = parts[2]
+        return result
+    except Exception as e:
+        print(f"[{_now()}] Warning: could not build GPU UUID map: {e}", file=sys.stderr)
+        return {}
+
 
 def build_socket(host, port):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -70,6 +122,14 @@ def run_reader(reader_path, use_sudo, timeout):
         return None, f"unparseable reader output: {e}; got: {last_line!r}"
 
 
+
+def _get_gpu_uuid(pci_addr):
+    """Look up GPU UUID by PCI address from cached map (normalized lookup)."""
+    if not pci_addr:
+        return None
+    norm = _normalize_pci(pci_addr)
+    return _GPU_UUID_CACHE.get(norm) if norm else None
+
 def main():
     ap = argparse.ArgumentParser(description="Export gddr6 VRAM temps to Datadog")
     ap.add_argument("--reader", default=DEFAULT_READER,
@@ -91,6 +151,14 @@ def main():
 
     base_tags = [t for t in args.tags.split(",") if t]
     sock = build_socket(args.agent_host, args.agent_port)
+    
+    # Build GPU UUID map once at startup (caches for lifetime of process)
+    print(f"[{_now()}] Building GPU UUID map via nvidia-smi...", file=sys.stderr)
+    _GPU_UUID_CACHE = _build_gpu_uuid_map()
+    if _GPU_UUID_CACHE:
+        print(f"[{_now()}] Cached {len(_GPU_UUID_CACHE)} GPU UUID(s)", file=sys.stderr)
+    else:
+        print(f"[{_now()}] No GPU UUIDs available (metrics will lack gpu_uuid tag)", file=sys.stderr)
 
     print(f"gddr6 exporter: reader={args.reader} sudo={args.sudo} "
           f"agent={args.agent_host}:{args.agent_port} interval={args.interval}s",
@@ -116,6 +184,11 @@ def main():
                     continue
                 any_ok = True
                 tags = base_tags + [f"gpu:{idx}", f"name:{_safe_tag(dev.get('name',''))}"]
+                # Add GPU UUID if we have it (from nvidia-smi mapping)
+                pci = dev.get("pci", "")
+                uuid = _get_gpu_uuid(pci) if pci else None
+                if uuid:
+                    tags.append(f"gpu_uuid:{_safe_tag(uuid)}")
                 send_gauge(sock, "gddr6.vram_temp_celsius", dev["temp_c"], tags)
             if any_ok:
                 # Success clears any prior error flag for this scrape.
