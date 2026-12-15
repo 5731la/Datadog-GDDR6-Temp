@@ -141,6 +141,7 @@ def main():
     sock = build_socket(args.agent_host, args.agent_port)
     
     # Load GPU UUID map from cached file (written by install.sh as root)
+    global _GPU_UUID_CACHE
     _GPU_UUID_CACHE = _load_gpu_uuid_map(args.gpu_cache)
     if _GPU_UUID_CACHE:
         print(f"[{_now()}] Loaded {len(_GPU_UUID_CACHE)} GPU UUID(s) from {args.gpu_cache}", file=sys.stderr)
