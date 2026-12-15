@@ -104,9 +104,9 @@ if [[ $NO_SETUID -eq 1 ]]; then
     fi
 else
     if confirm "Set setuid-root on the reader binary (recommended)?"; then
-        $SUDO chown root:root "$LIBEXEC/gddr6-reader"
-        $SUDO chmod 4755 "$LIBEXEC/gddr6-reader"
-        echo "   setuid set. Verify with: ls -l $LIBEXEC/gddr6-reader"
+        $SUDO chown root:$EXPORT_USER "$LIBEXEC/gddr6-reader"
+        $SUDO chmod 4750 "$LIBEXEC/gddr6-reader"
+        echo "   setuid set (mode 4750, owner root:$EXPORT_USER). Verify: ls -l $LIBEXEC/gddr6-reader"
     fi
 fi
 
