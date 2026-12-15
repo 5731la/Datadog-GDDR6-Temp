@@ -50,34 +50,20 @@ def _normalize_pci(addr):
         return None
 
 
-def _build_gpu_uuid_map():
-    """Query nvidia-smi once to build normalized PCI → GPU UUID mapping.
+def _load_gpu_uuid_map(cache_path):
+    """Load GPU UUID mapping from pre-cached JSON file written by install.sh.
     
-    Returns dict: {"9:0.0": "GPU-abc123...", ...}
-    Empty dict if nvidia-smi unavailable or errors (graceful degradation).
+    Expects format: {"9:0.0": "GPU-abc123...", ...}
+    Returns empty dict if file missing or unreadable (graceful degradation).
     """
-    global _GPU_UUID_CACHE
     try:
-        proc = subprocess.run(
-            ["nvidia-smi", "--query-gpu=index,pci.bus_id,uuid", "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=5
-        )
-        if proc.returncode != 0:
-            return {}
-        
-        result = {}
-        for line in proc.stdout.strip().split("\n"):
-            if not line.strip():
-                continue
-            parts = [p.strip() for p in line.split(",")]
-            if len(parts) >= 3:
-                key = _normalize_pci(parts[1])
-                if key:
-                    result[key] = parts[2]
-        return result
-    except Exception as e:
-        print(f"[{_now()}] Warning: could not build GPU UUID map: {e}", file=sys.stderr)
-        return {}
+        with open(cache_path, 'r') as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {}
 
 
 def build_socket(host, port):
@@ -147,18 +133,19 @@ def main():
     ap.add_argument("--read-timeout", type=float,
                     default=float(os.environ.get("READ_TIMEOUT", "10")),
                     help="max seconds to wait for the reader (default: 10)")
+    ap.add_argument("--gpu-cache", default=os.environ.get("GPU_CACHE_PATH", "/usr/local/share/gddr6-gpu-info.json"),
+                    help="path to pre-cached GPU UUID JSON (written by install.sh)")
     args = ap.parse_args()
 
     base_tags = [t for t in args.tags.split(",") if t]
     sock = build_socket(args.agent_host, args.agent_port)
     
-    # Build GPU UUID map once at startup (caches for lifetime of process)
-    print(f"[{_now()}] Building GPU UUID map via nvidia-smi...", file=sys.stderr)
-    _GPU_UUID_CACHE = _build_gpu_uuid_map()
+    # Load GPU UUID map from cached file (written by install.sh as root)
+    _GPU_UUID_CACHE = _load_gpu_uuid_map(args.gpu_cache)
     if _GPU_UUID_CACHE:
-        print(f"[{_now()}] Cached {len(_GPU_UUID_CACHE)} GPU UUID(s)", file=sys.stderr)
+        print(f"[{_now()}] Loaded {len(_GPU_UUID_CACHE)} GPU UUID(s) from {args.gpu_cache}", file=sys.stderr)
     else:
-        print(f"[{_now()}] No GPU UUIDs available (metrics will lack gpu_uuid tag)", file=sys.stderr)
+        print(f"[{_now()}] No GPU UUID cache found at {args.gpu_cache} (metrics will lack gpu_uuid tag)", file=sys.stderr)
 
     print(f"gddr6 exporter: reader={args.reader} sudo={args.sudo} "
           f"agent={args.agent_host}:{args.agent_port} interval={args.interval}s",

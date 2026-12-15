@@ -44,6 +44,25 @@ install: all
 	sudo chown root:$(EXPORT_USER) $(LIBEXEC)/gddr6-reader
 	sudo chmod 4750 $(LIBEXEC)/gddr6-reader
 	@echo "  Reader installed: $(LIBEXEC)/gddr6-reader (setuid, root:$(EXPORT_USER), 4750)"
+	# Generate GPU UUID cache (requires nvidia-smi access as root)
+	sudo mkdir -p $(PREFIX)/share
+	@if command -v nvidia-smi >/dev/null 2>&1; then \
+		echo "  Generating GPU UUID cache..."; \
+		nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv,noheader,nounits 2>/dev/null | \
+		python3 -c "\
+import sys,json\n\
+d={}\n\
+for line in sys.stdin:\n\
+    parts=[p.strip() for p in line.split(',')]\n\
+    if len(parts)>=3:\n\
+        pci=parts[1].replace('0000:','')\n\
+        d[pci]=parts[2]\n\
+print(json.dumps(d))" > /tmp/gddr6-gpu-cache.tmp && \
+		sudo mv /tmp/gddr6-gpu-cache.tmp $(PREFIX)/share/gddr6-gpu-info.json && \
+		echo "  Cache written: $(PREFIX)/share/gddr6-gpu-info.json"; \
+	else \
+		echo "  WARNING: nvidia-smi not found; skipping GPU UUID cache (metrics will lack gpu_uuid tag)"; \
+	fi
 	$(MAKE) install-service
 	@echo ""
 	@echo "== Done. Start with: sudo systemctl enable --now $(SERVICE) =="
