@@ -25,13 +25,13 @@
 
 set -euo pipefail
 
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXPORT_USER="datadog-agent"   # matches systemd User=; substituted into sudoers + ExecStart
 PREFIX="/usr/local"
 LIBEXEC="$PREFIX/libexec"
 BIN="$PREFIX/bin"
 YES=0
 NO_SETUID=0
-EXPORT_USER="gddr6-exporter"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -60,8 +60,9 @@ missing=0
 for tool in gcc make; do
     command -v "$tool" >/dev/null 2>&1 || { echo "MISSING: $tool"; missing=1; }
 done
-if ! ls /usr/include/pci/pci.h >/dev/null 2>&1; then
-    echo "WARNING: libpci headers not found (install libpci-dev); build may fail."
+# libpci-dev provides pkg-config entry; header path varies by distro
+if ! pkg-config --exists pciutil 2>/dev/null && ! test -f /usr/include/pci/access.h; then
+    echo "WARNING: libpci development files not found (install libpci-dev); build may fail."
 fi
 [[ $missing -eq 1 ]] && { echo "Install the missing tools first."; exit 1; }
 
